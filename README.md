@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tamda Express – bản dựng lại giao diện (bước 2)
 
-## Getting Started
+Next.js 16 (App Router, TypeScript). Giữ nguyên cấu trúc URL của web gốc:
+`/<slug>.html` cho danh mục, sản phẩm, nhãn hiệu, trang thông tin; `/index.php?dispatch=...` tự chuyển hướng
+(auth.login_form → /login.html, checkout.cart → /cart.html, profiles.add → /register.html ...).
+Ngôn ngữ `?sl=vi|en|cs` và tiền tệ `?currency=CZK|EUR` được nhớ bằng cookie như bản gốc.
 
-First, run the development server:
-
+## Chạy thử
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cấu trúc
+- `src/app/page.tsx` – trang chủ (banner, Quan tâm nhiều, Mini game, ô danh mục, newsletter, mạng xã hội)
+- `src/app/[slug]/page.tsx` – bộ định tuyến: danh mục, sản phẩm, nhãn hiệu, Leták, Hàng mới về, Mini game,
+  tìm kiếm, đăng nhập, đăng ký, giỏ hàng, yêu thích, trang tài khoản, trang thông tin
+- `src/components/` – Header (mega menu), Footer, thẻ sản phẩm, lưới + sắp xếp/lọc/"Xem thêm", giỏ hàng...
+- `src/lib/i18n.ts` – chuỗi giao diện vi/en/cs; `src/lib/catalog.ts` – truy cập dữ liệu
+- `src/data/*.json` – dữ liệu mẫu lấy từ web gốc (menu 230 danh mục, sản phẩm, banner, khuyến mãi, nhãn hiệu)
+- `src/proxy.ts` – xử lý `?sl=`, `?currency=`, URL `index.php?dispatch=`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Phần đang là bản tạm (chờ bước 3 – backend)
+- Đăng nhập: chỉ là demo (email bất kỳ) để xem giao diện sau đăng nhập. Giá hiển thị là **giá mẫu**, tỷ giá EUR tạm 25.
+- Giỏ hàng, yêu thích lưu trong trình duyệt (localStorage). Chưa có checkout, chọn ngày giao, đơn hàng.
+- Form đăng ký: trường đoán theo B2B (bản gốc bị chặn captcha nên chưa xem được).
+- Nội dung trang thông tin (Giới thiệu, Điều khoản...), chi tiết Mini game: chưa chuyển.
+- Ảnh sản phẩm/banner đang trỏ về tamdaexpress.eu; sẽ chuyển về máy chủ mới ở bước dữ liệu.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Làm mới dữ liệu mẫu
+`scripts/extract.py` (đọc các trang đã tải về /tmp/raw) và `scripts/crawl.sh`.

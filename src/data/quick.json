@@ -1,0 +1,52 @@
+[
+ {
+  "slug": "hang-mat-and-dong-lanh",
+  "name": {
+   "vi": "TDE Fresh MỚI",
+   "en": "TDE Fresh NEW",
+   "cs": "TDE Fresh NOVÝ"
+  },
+  "icon": null,
+  "raw": "<a class=\"cm-ajax cm-ajax-full-render sb-history ty-menu__item-link\" data-ca-scroll=\".tygh-body\" data-ca-target-id=\"tygh_content\" href=\"hang-mat-and-dong-lanh.html\"> <span>TDE Fresh</span> <span class=\"m-label\" style=\"color:#ffffff; background-color:#72ba52; border: 1px solid #72ba52;\"> MỚI <span class=\"arrow\" style=\"border-color: #72ba52 transparent transparent transparent;\"></span> </span> </a>"
+ },
+ {
+  "slug": "gastro",
+  "name": {
+   "vi": "GASTRO",
+   "en": "GASTRO",
+   "cs": "GASTRO"
+  },
+  "icon": null,
+  "raw": "<a class=\"cm-ajax cm-ajax-full-render sb-history ty-menu__item-link\" data-ca-scroll=\".tygh-body\" data-ca-target-id=\"tygh_content\" href=\"gastro.html\"> <span>GASTRO</span> </a>"
+ },
+ {
+  "slug": "letak",
+  "name": {
+   "vi": "Leták HOT",
+   "en": "Leták HOT",
+   "cs": "Leták HOT"
+  },
+  "icon": null,
+  "raw": "<a class=\"cm-ajax cm-ajax-full-render sb-history ty-menu__item-link\" data-ca-scroll=\".tygh-body\" data-ca-target-id=\"tygh_content\" href=\"https://tamdaexpress.eu/letak.html\"> <span>Leták</span> <span class=\"m-label\" style=\"color:#ffffff; background-color:#ff0000; border: 1px solid #ff0000;\"> HOT <span class=\"arrow\" style=\"border-color: #ff0000 transparent transparent transparent;\"></span> </span> </a>"
+ },
+ {
+  "slug": "new",
+  "name": {
+   "vi": "Hàng mới về",
+   "en": "New Arrival",
+   "cs": "Nové"
+  },
+  "icon": null,
+  "raw": "<a class=\"cm-ajax cm-ajax-full-render sb-history ty-menu__item-link\" data-ca-scroll=\".tygh-body\" data-ca-target-id=\"tygh_content\" href=\"https://tamdaexpress.eu/new.html\"> <span>Hàng mới về</span> </a>"
+ },
+ {
+  "slug": "promotion",
+  "name": {
+   "vi": "Mini game HOT",
+   "en": "Mini game HOT",
+   "cs": "Mini game HOT"
+  },
+  "icon": null,
+  "raw": "<a class=\"cm-ajax cm-ajax-full-render sb-history ty-menu__item-link\" data-ca-scroll=\".tygh-body\" data-ca-target-id=\"tygh_content\" href=\"https://tamdaexpress.eu/promotion.html\"> <span>Mini game</span> <span class=\"m-label\" style=\"color:#ffffff; background-color:#ff0000; border: 1px solid #ff0000;\"> HOT <span class=\"arrow\" style=\"border-color: #ff0000 transparent transparent transparent;\"></span> </span> </a>"
+ }
+]
