@@ -8,6 +8,8 @@ const DISPATCH: Record<string, string> = {
   "products.search": "/search.html",
   "orders.search": "/order.html",
   "wishlist.view": "/wishlist.html",
+  "profiles.dashboard": "/dashboard.html",
+  "checkout.checkout": "/cart.html",
   "auth.recover_password": "/recover-password.html",
 };
 

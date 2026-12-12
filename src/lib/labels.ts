@@ -17,6 +17,17 @@ export function gridLabels(lang: Lang): GridLabels {
     fStock: t(lang, "fStock"),
     noItems: t(lang, "noItems"),
     loadMore: t(lang, "loadMore"),
+    hsd: t(lang, "expiry"),
+    ean: t(lang, "ean"),
+    tierFrom: t(lang, "tierFrom"),
+    perPc: t(lang, "perPc"),
+    stockLeft: t(lang, "stockLeft"),
+    perCase: t(lang, "perCase"),
+    fLetak: t(lang, "fLetak"),
+    fWish: t(lang, "fWish"),
+    fBought: t(lang, "fBought"),
+    fBrand: t(lang, "fBrand"),
+    fVolume: t(lang, "fVolume"),
   };
 }
 export const sortsFor = (lang: Lang) => SORTS.map((s) => ({ key: s.key, label: s[lang] }));

@@ -98,7 +98,6 @@ export function WishIcon() {
 type AccLink = { href: string; name: string };
 export function AccountMenu({ user, links, labels }: { user: string | null; links: AccLink[]; labels: Record<string, string> }) {
   const [open, setOpen] = useState(false);
-  const { cart } = useStore();
   const r = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -106,19 +105,16 @@ export function AccountMenu({ user, links, labels }: { user: string | null; link
     document.addEventListener("click", h);
     return () => document.removeEventListener("click", h);
   }, []);
-  const items = Object.values(cart).reduce((a, b) => a + b, 0);
   return (
     <div className="account" ref={ref}>
       <button className={`icon-btn${open ? " open" : ""}`} onClick={() => setOpen(!open)} aria-label="account">
         <IcUser />
+        {user && <span className="user-name">{user.split("@")[0]}</span>}
         <span className="caret">⌵</span>
-        {user && items > 0 && <span className="count">{items}</span>}
       </button>
       {open && (
         <div className="account-dd">
           <div className="title">{user ?? labels.account}</div>
-          {user && <Link href="/cart.html" onClick={() => setOpen(false)}>{labels.cart} ({items})</Link>}
-          {user && <Link href="/profiles-update.html" onClick={() => setOpen(false)}>{labels.profile}</Link>}
           {links.map((l) => (
             <Link key={l.href} href={`/${l.href}.html`} onClick={() => setOpen(false)}>{l.name}</Link>
           ))}
@@ -129,6 +125,7 @@ export function AccountMenu({ user, links, labels }: { user: string | null; link
                 style={{ flex: 1 }}
                 onClick={() => {
                   setCookie("tde_demo_user", "", -1);
+                  r.push("/");
                   setOpen(false);
                   r.refresh();
                 }}

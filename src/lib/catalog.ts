@@ -117,7 +117,35 @@ export function brandProducts(name: string) {
 
 /* ---------- Demo pricing (placeholder until the real price list is wired in step 3) ---------- */
 export { formatPrice, EUR_RATE } from "./money";
-export function demoPrice(p: Product) {
-  const base = 19 + ((p.id * 7919) % 480) + (p.id % 10) * 0.9;
-  return Math.round(base * 100) / 100; // CZK, excl. VAT
+/* ---------- DEMO offer data (placeholder until the real ERP / price list is connected) ---------- */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+export function demoListPrice(p: Product) {
+  return r2(19 + ((p.id * 7919) % 480) + (p.id % 10) * 0.9);
 }
+let freshIds: Set<number> | null = null;
+export type Offer = {
+  listPrice: number; price: number; discount: number; tierQty: number; tierPrice: number;
+  stock: number; caseQty: number; minQty: number; hsd: string; ean: string; group: "TDE Dry" | "TDE Fresh"; weight: number;
+};
+export function demoOffer(p: Product): Offer {
+  const listPrice = demoListPrice(p);
+  const discount = p.stickers.includes("letak") ? 3 + (p.id % 3) : p.id % 7 === 0 ? 1 + (p.id % 4) : 0;
+  const price = r2(listPrice * (1 - discount / 100));
+  const caseQty = [6, 8, 10, 12, 20, 24][p.id % 6];
+  const d = details[p.slug];
+  const feat = (k: string) => d?.features.find((f) => f.label === k)?.value;
+  const y = 2027 + (p.id % 3), m = 1 + (p.id % 12), dd = 1 + (p.id % 28);
+  if (!freshIds) freshIds = new Set(categoryProductIds("hang-mat-and-dong-lanh"));
+  return {
+    listPrice, price, discount, caseQty,
+    tierQty: caseQty,
+    tierPrice: r2(price * 0.97),
+    stock: p.id % 5 === 0 ? 2 + (p.id % 9) : 100 + (p.id % 400),
+    minQty: 1,
+    hsd: feat("HSD") ?? `${String(dd).padStart(2, "0")}.${String(m).padStart(2, "0")}.${y}`,
+    ean: feat("EAN") ?? String(8590000000000 + ((p.id * 104729) % 9999999)),
+    group: freshIds.has(p.id) ? "TDE Fresh" : "TDE Dry",
+    weight: r2(0.1 + (p.id % 30) / 10),
+  };
+}
+export const demoPrice = (p: Product) => demoOffer(p).price;

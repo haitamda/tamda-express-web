@@ -1,9 +1,9 @@
-import { brandProducts, brands, categoryProductIds, demoPrice, getProduct, idsToProducts, search, specialProductIds } from "./catalog";
+import { brandProducts, brands, categoryProductIds, demoPrice, getProduct, idsToProducts, Product, search, specialProductIds } from "./catalog";
 import { toCards } from "./cards";
 import type { getSession } from "./session";
 
 export type Source = { kind: "cat" | "special" | "brand" | "search"; key: string };
-export type Query = { sort: string; disc: boolean; isNew: boolean };
+export type Query = { sort: string; disc?: boolean; isNew?: boolean; letak?: boolean; wish?: number[]; bought?: boolean; brand?: string; volume?: string };
 export const PAGE = 60;
 
 export function sourceIds(src: Source): number[] {
@@ -18,9 +18,29 @@ export function sourceIds(src: Source): number[] {
   }
 }
 
+/** Approximate facets from product names until real product attributes are migrated */
+export const brandOf = (p: Product) => p.name.split(" ")[0];
+export function volumeOf(p: Product) {
+  const m = p.name.match(/(\d+(?:[.,]\d+)?)\s?(ml|l|g|kg)\b/i);
+  return m ? `${m[1].replace(".", ",")}${m[2].toLowerCase()}` : null;
+}
+function top(values: (string | null)[], n: number) {
+  const c = new Map<string, number>();
+  values.forEach((v) => v && c.set(v, (c.get(v) ?? 0) + 1));
+  return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k).sort((a, b) => a.localeCompare(b, "cs"));
+}
+
 export function query(ids: number[], q: Query): number[] {
+  const wish = q.wish ? new Set(q.wish) : null;
   let ps = idsToProducts(ids).filter(
-    (p) => (!q.disc || p.stickers.includes("letak") || p.stickers.includes("disc")) && (!q.isNew || p.stickers.includes("new")),
+    (p) =>
+      (!q.disc || p.stickers.includes("letak") || p.id % 7 === 0) &&
+      (!q.letak || p.stickers.includes("letak")) &&
+      (!q.isNew || p.stickers.includes("new")) &&
+      (!wish || wish.has(p.id)) &&
+      !q.bought && // demo account has no purchase history yet
+      (!q.brand || brandOf(p) === q.brand) &&
+      (!q.volume || volumeOf(p) === q.volume),
   );
   const by = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "cs");
   if (q.sort === "product-asc") ps = ps.sort(by);
@@ -32,7 +52,13 @@ export function query(ids: number[], q: Query): number[] {
 }
 
 export function page(src: Source, q: Query, offset: number, s: Awaited<ReturnType<typeof getSession>>) {
-  const ids = query(sourceIds(src), q);
+  const all = sourceIds(src);
+  const ids = query(all, q);
   const slice = ids.slice(offset, offset + PAGE).map((i) => getProduct(i)!);
-  return { items: toCards(slice, s), total: ids.length };
+  const res = { items: toCards(slice, s), total: ids.length, facets: { brands: [] as string[], volumes: [] as string[] } };
+  if (offset === 0 && s.user) {
+    const ps = idsToProducts(all);
+    res.facets = { brands: top(ps.map(brandOf), 40), volumes: top(ps.map(volumeOf), 40) };
+  }
+  return res;
 }

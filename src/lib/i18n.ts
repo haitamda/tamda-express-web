@@ -89,6 +89,20 @@ const dict = {
   addToCart: { vi: "Thêm vào giỏ", en: "Add to cart", cs: "Do košíku" },
   orders: { vi: "Đơn hàng", en: "Orders", cs: "Objednávky" },
   notFound: { vi: "Không tìm thấy trang", en: "Page not found", cs: "Stránka nenalezena" },
+  tierFrom: { vi: "từ", en: "from", cs: "od" },
+  perPc: { vi: "/ks", en: "/pc", cs: "/ks" },
+  stockLeft: { vi: "Còn {n}ks", en: "{n} pcs left", cs: "Skladem {n} ks" },
+  perCase: { vi: "Ks/krt", en: "pcs/case", cs: "Ks/krt" },
+  inStockMany: { vi: "Còn hàng >100 ks", en: "In stock >100 pcs", cs: "Skladem >100 ks" },
+  fLetak: { vi: "Letak", en: "Leták", cs: "Leták" },
+  fWish: { vi: "Yêu thích", en: "Wishlist", cs: "Oblíbené" },
+  fBought: { vi: "Đã mua", en: "Purchased", cs: "Zakoupené" },
+  fBrand: { vi: "Nhãn hiệu", en: "Brand", cs: "Značka" },
+  fVolume: { vi: "Dung tích", en: "Volume", cs: "Objem" },
+  deliveryDate: { vi: "Ngày giao", en: "Delivery date", cs: "Datum doručení" },
+  cutoffPassed: { vi: "Đã quá thời hạn gửi đơn, hãy chọn ngày giao khác!", en: "The order deadline has passed, please choose another delivery date!", cs: "Termín pro objednávku vypršel, zvolte jiné datum doručení!" },
+  pickupPromo: { vi: "(Tự Đến lấy sẽ được giảm giá 2% - từ 13:00 - 14:00 Ngày mai)", en: "(Self pickup gets 2% off - 13:00 - 14:00 tomorrow)", cs: "(Osobní odběr se slevou 2 % - 13:00 - 14:00 zítra)" },
+  cutoffOk: { vi: "Đặt trước 14:00 hôm trước ngày giao", en: "Order before 14:00 the day before delivery", cs: "Objednejte do 14:00 den před doručením" },
 } as const;
 
 export type Key = keyof typeof dict;

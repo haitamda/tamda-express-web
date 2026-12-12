@@ -4,6 +4,7 @@ import { menu } from "@/lib/catalog";
 import { LANG_NAMES, Currency, Lang, t } from "@/lib/i18n";
 import { AccountMenu, CurrencySwitch, LangSwitch, SearchBox, WishIcon } from "./HeaderClient";
 import { IcPhone } from "./icons";
+import { AddressButton, DeliveryBar, MiniCart } from "./LoggedInBits";
 
 const QUICK = [
   { slug: "hang-mat-and-dong-lanh", icon: "temperature_mvb9-lj.png", name: { vi: "TDE Fresh", en: "TDE Fresh", cs: "TDE Fresh" }, label: "new" },
@@ -13,6 +14,14 @@ const QUICK = [
   { slug: "promotion", icon: "promotion.png", name: { vi: "Mini game", en: "Mini game", cs: "Mini game" }, label: "hot" },
 ] as const;
 const LABEL_TEXT = { new: { vi: "Mới", en: "New", cs: "Nové" }, hot: { vi: "Hot", en: "Hot", cs: "Hot" } };
+
+const ADDR = { vi: "Địa chỉ giao hàng (demo)", en: "Delivery address (demo)", cs: "Doručovací adresa (demo)" };
+const ACC_LINKS: Record<Lang, [string, string][]> = {
+  vi: [["wishlist", "Danh sách yêu thích"], ["dashboard", "Tài khoản của tôi"], ["csv-order", "Đặt hàng từ CSV"], ["my-message", "Tin nhắn"], ["deleted-carts", "Giỏ hàng đã xóa"]],
+  en: [["wishlist", "Wishlist"], ["dashboard", "My account"], ["csv-order", "Order from CSV"], ["my-message", "Messages"], ["deleted-carts", "Deleted carts"]],
+  cs: [["wishlist", "Seznam přání"], ["dashboard", "Můj účet"], ["csv-order", "Objednávka z CSV"], ["my-message", "Zprávy"], ["deleted-carts", "Smazané košíky"]],
+};
+const accIn = (l: Lang) => ACC_LINKS[l].map(([href, name]) => ({ href, name }));
 
 type HomeLang = { topbar: { html: string }; strings: { search: string }; account: { href: string; name: string }[] };
 
@@ -34,6 +43,9 @@ export default function Header({ lang, currency, user }: { lang: Lang; currency:
               <div>Libušská 126, Praha</div>
             </div>
           </div>
+          {user && (
+            <DeliveryBar l={{ deliveryDate: t(lang, "deliveryDate"), cutoffPassed: t(lang, "cutoffPassed"), cutoffOk: t(lang, "cutoffOk"), pickupPromo: t(lang, "pickupPromo") }} />
+          )}
           <div className="tp-right">
             <CurrencySwitch currency={currency} />
             <LangSwitch lang={lang} names={LANG_NAMES} />
@@ -51,7 +63,7 @@ export default function Header({ lang, currency, user }: { lang: Lang; currency:
             <WishIcon />
             <AccountMenu
               user={user}
-              links={h.account}
+              links={user ? accIn(lang) : h.account}
               labels={{
                 account: t(lang, "myAccount"),
                 signIn: t(lang, "signIn"),
@@ -78,6 +90,7 @@ export default function Header({ lang, currency, user }: { lang: Lang; currency:
               </li>
             ))}
           </ul>
+          {user && <AddressButton text={ADDR[lang]} />}
         </div>
       </div>
       <nav className="main-nav">
@@ -107,6 +120,7 @@ export default function Header({ lang, currency, user }: { lang: Lang; currency:
               </li>
             ))}
           </ul>
+          {user && <MiniCart currency={currency} lang={lang} />}
         </div>
       </nav>
     </header>

@@ -1,17 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import type { CardData } from "@/lib/cards";
 import { useStore } from "./Store";
-import { IcCart, IcHeart } from "./icons";
+import { IcHeart } from "./icons";
 
-export type CardLabels = { loginPrice: string; loginOrder: string; inCart: string; stickerNew: string; stickerLetak: string };
+export type CardLabels = {
+  loginPrice: string; loginOrder: string; inCart: string; stickerNew: string; stickerLetak: string;
+  hsd: string; ean: string; tierFrom: string; perPc: string; stockLeft: string; perCase: string;
+};
 
-export function Stickers({ list, labels }: { list: string[]; labels: CardLabels }) {
-  if (!list.length) return null;
+export function Stickers({ list, labels, discount }: { list: string[]; labels: CardLabels; discount?: number }) {
+  if (!list.length && !discount) return null;
   return (
     <div className="stickers">
-      {list.includes("letak") && <span className="sticker letak">{labels.stickerLetak}</span>}
+      {!!discount && <span className="sticker disc">-{discount}%</span>}
+      {list.includes("letak") && !discount && <span className="sticker letak">{labels.stickerLetak}</span>}
       {list.includes("new") && <span className="sticker new">{labels.stickerNew}</span>}
     </div>
   );
@@ -27,21 +30,37 @@ export function WishButton({ id }: { id: number }) {
   );
 }
 
-export function BuyBox({ id, labels }: { id: number; labels: CardLabels }) {
-  const { cart, add } = useStore();
-  const [q, setQ] = useState(1);
+/** Quantity box bound directly to the cart, like the original (−  n  +) */
+export function QtyBox({ id, step = 1, max }: { id: number; step?: number; max?: number }) {
+  const { cart, setQty } = useStore();
+  const q = cart[id] ?? 0;
+  const set = (n: number) => setQty(id, Math.max(0, max ? Math.min(max, n) : n));
   return (
-    <>
-      <div className="qty-row">
-        <div className="qty">
-          <button type="button" onClick={() => setQ(Math.max(1, q - 1))}>−</button>
-          <input value={q} inputMode="numeric" onChange={(e) => setQ(Math.max(1, parseInt(e.target.value) || 1))} />
-          <button type="button" onClick={() => setQ(q + 1)}>+</button>
-        </div>
-        <button type="button" className="btn-cart" onClick={() => add(id, q)} aria-label="add to cart"><IcCart /></button>
+    <div className={`qty${q ? " in" : ""}`}>
+      <button type="button" onClick={() => set(q - step)} aria-label="-">−</button>
+      <input value={q} inputMode="numeric" onChange={(e) => set(parseInt(e.target.value) || 0)} onFocus={(e) => e.target.select()} />
+      <button type="button" onClick={() => set(q + step)} aria-label="+">+</button>
+    </div>
+  );
+}
+
+export function OfferBlock({ p, labels, big }: { p: CardData; labels: CardLabels; big?: boolean }) {
+  const o = p.offer!;
+  return (
+    <div className={`offer${big ? " big" : ""}`}>
+      <div className="price-line">
+        <span className={`price-now${o.discount ? " red" : ""}`}>{p.price}</span>
+        {!!o.discount && <span className="price-old">{p.listPriceFmt}</span>}
       </div>
-      <div className="in-cart-note">{cart[id] ? `${cart[id]} ${labels.inCart}` : ""}</div>
-    </>
+      <div className="feat-row"><span className="k">{labels.hsd}</span><span className="dots" /><span className="v">{o.hsd}</span></div>
+      <div className="feat-row"><span className="k">{labels.ean}</span><span className="dots" /><span className="v">{o.ean}</span></div>
+      <div className="feat-row tier"><span className="k">{labels.tierFrom} {o.tierQty}+</span><span className="dots" /><span className="v">{p.tierPriceFmt}{labels.perPc}</span></div>
+      <div className="stock-row">
+        <span className={o.stock < 20 ? "low" : ""}>{o.stock < 100 ? labels.stockLeft.replace("{n}", String(o.stock)) : labels.stockLeft.replace("{n}", ">100")}</span>
+        <span>{o.caseQty} {labels.perCase}</span>
+      </div>
+      <QtyBox id={p.id} max={o.stock} />
+    </div>
   );
 }
 
@@ -54,14 +73,11 @@ export default function ProductCard({ p, labels }: { p: CardData; labels: CardLa
         <img src={p.img} alt={p.name} loading="lazy" width={200} height={200} />
       </Link>
       <WishButton id={p.id} />
-      <Stickers list={p.stickers} labels={labels} />
+      <Stickers list={p.stickers} labels={labels} discount={p.offer?.discount} />
       <div className="name"><Link href={href} title={p.name}>{p.name}</Link></div>
       <div className="bottom">
-        {p.price ? (
-          <>
-            <div className="price">{p.price}</div>
-            <BuyBox id={p.id} labels={labels} />
-          </>
+        {p.offer ? (
+          <OfferBlock p={p} labels={labels} />
         ) : (
           <Link href={`/login.html?return_url=${encodeURIComponent(href)}`} className="btn-login-price" rel="nofollow">
             {labels.loginPrice}

@@ -6,12 +6,14 @@ import promotions from "@/data/promotions.json";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductGrid from "@/components/ProductGrid";
 import Promo, { PromoData } from "@/components/Promo";
-import { BuyBox, Stickers, WishButton } from "@/components/ProductCard";
+import { OfferBlock, Stickers, WishButton } from "@/components/ProductCard";
 import { Tabs, ZoomImage } from "@/components/ProductClient";
 import { LoginForm, RegisterForm } from "@/components/AuthForms";
 import { CartView, WishlistView } from "@/components/CartView";
+import Checkout from "@/components/Checkout";
+import { ACCOUNT_MENU, AccountBody, AccountNav, EXTRA_PAGES } from "@/components/Account";
 import {
-  brands, categoryPath, demoPrice, findCategory, formatPrice, getProductBySlug, idsToProducts, img, productDetail, SPECIAL,
+  brands, categoryPath, findCategory, getProductBySlug, idsToProducts, img, productDetail, SPECIAL,
 } from "@/lib/catalog";
 import { page, Source } from "@/lib/listing";
 import { toCards } from "@/lib/cards";
@@ -25,14 +27,6 @@ const clean = (s: string) => decodeURIComponent(s).replace(/\.html$/, "");
 type HomeLang = { footerCols: { title: string; links: { href: string; name: string }[] }[]; account: { href: string; name: string }[] };
 const H = home as unknown as Record<Lang, HomeLang>;
 
-const ACCOUNT_PAGES: Record<string, Record<Lang, string>> = {
-  order: { vi: "Đơn hàng", en: "Orders", cs: "Objednávky" },
-  "my-address": { vi: "Địa chỉ", en: "Address", cs: "Adresy" },
-  "search-list": { vi: "Danh sách tìm kiếm", en: "My Search list", cs: "Můj seznam hledání" },
-  "my-message": { vi: "Tin nhắn của tôi", en: "My messages", cs: "Moje zprávy" },
-  purchased: { vi: "Sản phẩm đã mua", en: "Purchased products", cs: "Zakoupené produkty" },
-  "profiles-update": { vi: "Hồ sơ", en: "Profile details", cs: "Profil" },
-};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = clean((await params).slug);
@@ -57,12 +51,12 @@ export default async function Page({ params, searchParams }: Props) {
   // --- special pages
   if (slug === "login") return <LoginPage s={s} returnUrl={sp.return_url ?? "/"} />;
   if (slug === "register") return <RegisterPage lang={lang} />;
-  if (slug === "cart") return <CartPage s={s} />;
+  if (slug === "cart" || slug === "checkout") return <CartPage s={s} />;
+  if ((ACCOUNT_MENU[slug] || EXTRA_PAGES[slug]) && (s.user || slug !== "wishlist")) return <AccountPage s={s} slug={slug} />;
   if (slug === "wishlist") return <Simple lang={lang} title={t(lang, "wishlist")}><WishlistView l={{ empty: t(lang, "wishlistEmpty") }} labels={gridLabels(lang)} /></Simple>;
   if (slug === "search") return <SearchPage s={s} q={sp.q ?? ""} />;
   if (slug === "brand") return <BrandsPage lang={lang} q={sp.q ?? ""} page={Number(sp.page ?? 1)} />;
   if (slug === "promotion") return <PromotionsPage lang={lang} />;
-  if (ACCOUNT_PAGES[slug]) return <AccountPage s={s} slug={slug} />;
   if (SPECIAL[slug]) return <Listing s={s} title={SPECIAL[slug][lang]} crumbs={[home_(lang), { name: SPECIAL[slug][lang] }]} source={{ kind: "special", key: slug }} />;
 
   // --- category
@@ -114,7 +108,7 @@ function Simple({ lang, title, children }: { lang: Lang; title: string; children
 }
 
 function Listing({ s, title, crumbs, source, subs }: { s: Session; title: string; crumbs: { href?: string; name: string }[]; source: Source; subs?: { slug: string; name: string }[] }) {
-  const { items, total } = page(source, { sort: "product-asc", disc: false, isNew: false }, 0, s);
+  const { items, total, facets } = page(source, { sort: "product-asc" }, 0, s);
   return (
     <div className="container">
       <Breadcrumbs items={crumbs} />
@@ -124,7 +118,7 @@ function Listing({ s, title, crumbs, source, subs }: { s: Session; title: string
           {subs.map((c) => <Link key={c.slug} href={`/${c.slug}.html`}>{c.name}</Link>)}
         </div>
       )}
-      <ProductGrid key={source.kind + source.key} items={items} total={total} source={source} labels={gridLabels(s.lang)} sorts={sortsFor(s.lang)} />
+      <ProductGrid key={source.kind + source.key} items={items} total={total} source={source} loggedIn={!!s.user} facets={facets} labels={gridLabels(s.lang)} sorts={sortsFor(s.lang)} />
     </div>
   );
 }
@@ -144,6 +138,7 @@ function ProductPage({ s, slug }: { s: Session; slug: string }) {
     </div>
   ));
   const related = toCards(idsToProducts(d.related), s);
+  const card = toCards([p], s)[0];
   return (
     <div className="container">
       <Breadcrumbs items={[home_(lang), ...path.map((n) => ({ href: `/${n.slug}.html`, name: n.name[lang] })), { name: p.name }]} />
@@ -151,19 +146,21 @@ function ProductPage({ s, slug }: { s: Session; slug: string }) {
         <div className="pb-img">
           <ZoomImage small={img(p.image, 240)} large={img(p.image, 500)} alt={p.name} />
           <WishButton id={p.id} />
-          <Stickers list={p.stickers} labels={labels} />
+          <Stickers list={p.stickers} labels={labels} discount={card.offer?.discount} />
         </div>
         <div className="pb-right">
           <h1>{p.name}</h1>
-          {s.user ? (
-            <div style={{ maxWidth: 320, marginBottom: 16 }}>
-              <div className="price" style={{ fontSize: 26, fontWeight: 600, marginBottom: 12 }}>{formatPrice(demoPrice(p), s.currency, lang)}</div>
-              <BuyBox id={p.id} labels={labels} />
-            </div>
+          {card.offer ? (
+            <>
+              <OfferBlock p={card} labels={labels} big />
+              <div style={{ maxWidth: 360, marginTop: 10 }}>{feats.filter((_, k) => !["HSD", "EAN"].includes(d.features[k].label))}</div>
+            </>
           ) : (
-            <Link href={`/login.html?return_url=/${p.slug}.html`} className="btn btn-light" style={{ fontSize: 14, marginBottom: 16 }}>{t(lang, "loginToSeePrice")}</Link>
+            <>
+              <Link href={`/login.html?return_url=/${p.slug}.html`} className="btn btn-light" style={{ fontSize: 14, marginBottom: 16 }}>{t(lang, "loginToSeePrice")}</Link>
+              {feats}
+            </>
           )}
-          {feats}
         </div>
       </div>
       {related.length > 0 && (
@@ -232,6 +229,12 @@ function RegisterPage({ lang }: { lang: Lang }) {
 
 function CartPage({ s }: { s: Session }) {
   const { lang } = s;
+  if (s.user) return (
+    <div className="container">
+      <Breadcrumbs items={[home_(lang), { name: { vi: "Xem giỏ hàng", en: "Cart contents", cs: "Obsah košíku" }[lang] }]} />
+      <Checkout lang={lang} currency={s.currency} user={s.user} />
+    </div>
+  );
   return (
     <div className="container">
       <Breadcrumbs items={[home_(lang), { name: t(lang, "cartTitle") }]} />
@@ -303,23 +306,17 @@ function PromotionsPage({ lang }: { lang: Lang }) {
 
 function AccountPage({ s, slug }: { s: Session; slug: string }) {
   const { lang } = s;
-  const title = ACCOUNT_PAGES[slug][lang];
+  const title = (ACCOUNT_MENU[slug] ?? EXTRA_PAGES[slug])[lang];
   if (!s.user) return <LoginPage s={s} returnUrl={`/${slug}.html`} />;
   return (
     <div className="container">
       <Breadcrumbs items={[home_(lang), { name: title }]} />
       <h1 className="page-title">{title}</h1>
-      <div className="account-layout">
-        <ul className="account-nav">
-          {Object.entries(ACCOUNT_PAGES).map(([k, v]) => (
-            <li key={k}><Link href={`/${k}.html`} className={k === slug ? "active" : ""}>{v[lang]}</Link></li>
-          ))}
-          <li><Link href="/wishlist.html">{t(lang, "wishlist")}</Link></li>
-        </ul>
-        <div>
-          <div className="empty-box">{t(lang, "pageSoon")}</div>
-        </div>
+      <div className={EXTRA_PAGES[slug] ? "" : "account-layout"}>
+        {!EXTRA_PAGES[slug] && <AccountNav slug={slug} lang={lang} />}
+        <div><AccountBody slug={slug} lang={lang} user={s.user} labels={gridLabels(lang)} /></div>
       </div>
+      <div style={{ height: 40 }} />
     </div>
   );
 }
