@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { CardData } from "@/lib/cards";
 import { formatPrice } from "@/lib/money";
 import type { Currency, Lang } from "@/lib/i18n";
-import { cutoffPassed, useStore } from "./Store";
+import { cutoffPassed, fmtDate, useStore } from "./Store";
 import { IcCart } from "./icons";
 
 export function useCartProducts() {
@@ -23,7 +23,7 @@ export function DeliveryBar({ l }: { l: Record<string, string> }) {
   const passed = cutoffPassed(date, new Date());
   return (
     <div className="delivery-bar">
-      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} title={l.deliveryDate} />
+      <DateBox value={date} onChange={setDate} />
       {passed ? <b className="red">TDE Dry: {l.cutoffPassed}</b> : <span className="ok">TDE Dry: {l.cutoffOk}</span>}
       <span className="orange">{l.pickupPromo}</span>
     </div>
@@ -53,3 +53,14 @@ export function MiniCart({ currency, lang }: { currency: Currency; lang: Lang })
     </Link>
   );
 }
+
+export function DateBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="date-box">
+      <span>{fmtDate(value)}</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+      <input type="date" value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+

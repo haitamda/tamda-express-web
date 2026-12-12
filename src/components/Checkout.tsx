@@ -4,8 +4,8 @@ import { useState } from "react";
 import type { CardData } from "@/lib/cards";
 import type { Currency, Lang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/money";
-import { cutoffPassed, fmtDate, useStore } from "./Store";
-import { useCartProducts } from "./LoggedInBits";
+import { cutoffPassed, useStore } from "./Store";
+import { DateBox, useCartProducts } from "./LoggedInBits";
 
 /* DEMO rules taken from the survey of the live site; real values come from the backend in step 3 */
 const MIN_ORDER = 2000;
@@ -107,8 +107,9 @@ export default function Checkout({ lang, currency, user }: { lang: Lang; currenc
           <div className="co-group" key={g}>
             <div className="co-ghead">
               <b>▤ {g}</b>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <DateBox value={date} onChange={setDate} />
               {passed && <span className="red">{l.cutoff}</span>}
+              <span className="chev">⌃</span>
             </div>
             {ps.map((p) => {
               const { q, unit, sum: s } = line(p);
@@ -134,23 +135,27 @@ export default function Checkout({ lang, currency, user }: { lang: Lang; currenc
             })}
             <div className="co-gfoot">
               <button type="button" className="link" onClick={() => ps.forEach((p) => setQty(p.id, 0))}>🗑 {l.del}</button>
-              <div>
-                {below && <div className="red">{l.minWarn.replace("{min}", fmt(MIN_ORDER)).replace("{need}", fmt(MIN_ORDER - goods))}</div>}
-                {sum < FREE_SHIPPING && <div className="green">{l.freeShip.replace("{need}", fmt(FREE_SHIPPING - sum))}</div>}
+              <div className="warns">
+                {below && <div className="red" dangerouslySetInnerHTML={{ __html: l.minWarn.replace("{min}", `<b>${fmt(MIN_ORDER)}</b>`).replace("{need}", `<b>${fmt(MIN_ORDER - goods)}</b>`) }} />}
+                {sum < FREE_SHIPPING && <div className="green" dangerouslySetInnerHTML={{ __html: "⛟ " + l.freeShip.replace("{need}", `<b>${fmt(FREE_SHIPPING - sum)}</b>`) }} />}
               </div>
-              <b>{fmt(sum)}</b>
+              <span className="gcart">🛒<i>{ps.length}</i></span>
+              <b className="green">{fmt(sum)}</b>
             </div>
           </div>
         ))}
       </div>
       <aside className="co-right">
-        <h3>{l.billing}</h3>
-        <dl><dt>{l.recipient}:</dt><dd>{user}</dd><dt>IČO:</dt><dd>—</dd><dt>DIČ:</dt><dd>—</dd><dt>{l.address}:</dt><dd>(demo)</dd></dl>
-        <h3>{l.shipping}</h3>
-        <dl><dt>{l.recipient}:</dt><dd>{user}</dd><dt>{l.phone}:</dt><dd>—</dd><dt>{l.address}:</dt><dd>(demo)</dd></dl>
+        <div className="co-box">
+          <h3>{l.billing}</h3>
+          <dl><dt>{l.recipient}:</dt><dd>{user}</dd><dt>IČO:</dt><dd>—</dd><dt>DIČ:</dt><dd></dd><dt>{l.address}:</dt><dd>(demo)</dd></dl>
+          <hr />
+          <h3>{l.shipping}</h3>
+          <dl><dt>{l.recipient}:</dt><dd>{user}</dd><dt>{l.phone}:</dt><dd>—</dd><dt>{l.address}:</dt><dd>(demo)</dd></dl>
+        </div>
         {gstats.map(({ g, weight, m, sum }) => (
-          <div className="co-ship" key={g}>
-            <div className="hd"><span>{l.shipFor} {g}</span><span className="red">{l.weight}: {weight.toFixed(2)} Kg</span></div>
+          <div className="co-box co-ship" key={g}>
+            <div className="hd"><span>{l.shipFor} ▤ {g}</span><span className="red">{l.weight}: {weight.toFixed(2)} Kg</span></div>
             <div className="opts">
               <label className={m === "deliver" ? "on" : ""}>
                 <input type="radio" name={`ship-${g}`} checked={m === "deliver"} onChange={() => setMode({ ...mode, [g]: "deliver" })} />
@@ -158,12 +163,13 @@ export default function Checkout({ lang, currency, user }: { lang: Lang; currenc
               </label>
               <label className={m === "pickup" ? "on" : ""}>
                 <input type="radio" name={`ship-${g}`} checked={m === "pickup"} onChange={() => setMode({ ...mode, [g]: "pickup" })} />
-                {l.pickup}<br /><span className="red">{l.pickupDisc} ≈ {fmt(sum * PICKUP_DISCOUNT)}</span>
+                {l.pickup}<br /><b className="red">{l.pickupDisc} = {fmt(sum * PICKUP_DISCOUNT)}</b>
               </label>
             </div>
           </div>
         ))}
-        <h3>{l.summary}</h3>
+        <div className="co-box">
+        <h3 className="up">{l.summary}</h3>
         <dl className="sum">
           <dt>{l.items}</dt><dd>{count}</dd>
           <dt>{l.goods}</dt><dd>{fmt(goods)}</dd>
@@ -180,7 +186,7 @@ export default function Checkout({ lang, currency, user }: { lang: Lang; currenc
         <label className="check"><input type="checkbox" required /> {l.gdpr}</label>
         <button className="btn btn-primary" style={{ width: "100%", marginTop: 12 }} disabled={below || passed}>{l.place}</button>
         <Link href="/" className="btn btn-light" style={{ width: "100%", marginTop: 8 }}>{l.cont}</Link>
-        <p style={{ fontSize: 12, color: "var(--text-2)" }}>{fmtDate(date)}</p>
+        </div>
       </aside>
     </form>
   );

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import type { CardData } from "@/lib/cards";
+import { useState } from "react";
 import { useStore } from "./Store";
-import { IcHeart } from "./icons";
+import { IcCart, IcHeart } from "./icons";
 
 export type CardLabels = {
   loginPrice: string; loginOrder: string; inCart: string; stickerNew: string; stickerLetak: string;
@@ -44,13 +45,49 @@ export function QtyBox({ id, step = 1, max }: { id: number; step?: number; max?:
   );
 }
 
+/** Pick a quantity, then press the green cart button to add it (like the live site) */
+export function BuyRow({ id, max, inCartLabel }: { id: number; max?: number; inCartLabel: string }) {
+  const { cart, add } = useStore();
+  const [q, setQ] = useState(1);
+  const [flash, setFlash] = useState(false);
+  const clamp = (n: number) => Math.max(1, max ? Math.min(max, n) : n);
+  return (
+    <>
+      <div className="qty-row">
+        <div className="qty">
+          <button type="button" onClick={() => setQ(clamp(q - 1))} aria-label="-">−</button>
+          <input value={q} inputMode="numeric" onChange={(e) => setQ(clamp(parseInt(e.target.value) || 1))} onFocus={(e) => e.target.select()} />
+          <button type="button" onClick={() => setQ(clamp(q + 1))} aria-label="+">+</button>
+        </div>
+        <button
+          type="button"
+          className={`btn-cart${flash ? " flash" : ""}`}
+          aria-label="add to cart"
+          onClick={() => { add(id, q); setFlash(true); setTimeout(() => setFlash(false), 600); }}
+        >
+          <IcCart />
+          {!!cart[id] && <span className="in-badge">{cart[id]}</span>}
+        </button>
+      </div>
+      <div className="in-cart-note">{cart[id] ? `${cart[id]} ${inCartLabel}` : ""}</div>
+    </>
+  );
+}
+
+/** "188.10 Kč" → 188<sup>10</sup> Kč, like the live site */
+export function PriceSup({ text, className }: { text?: string; className?: string }) {
+  const m = text?.match(/^([\d,]+)\.(\d{2}) (.+)$/);
+  if (!m) return <span className={className}>{text}</span>;
+  return <span className={className}>{m[1]}<sup>{m[2]}</sup> {m[3]}</span>;
+}
+
 export function OfferBlock({ p, labels, big }: { p: CardData; labels: CardLabels; big?: boolean }) {
   const o = p.offer!;
   return (
     <div className={`offer${big ? " big" : ""}`}>
       <div className="price-line">
-        <span className={`price-now${o.discount ? " red" : ""}`}>{p.price}</span>
-        {!!o.discount && <span className="price-old">{p.listPriceFmt}</span>}
+        <PriceSup className={`price-now${o.discount ? " red" : ""}`} text={p.price} />
+        {!!o.discount && <PriceSup className="price-old" text={p.listPriceFmt} />}
       </div>
       <div className="feat-row"><span className="k">{labels.hsd}</span><span className="dots" /><span className="v">{o.hsd}</span></div>
       <div className="feat-row"><span className="k">{labels.ean}</span><span className="dots" /><span className="v">{o.ean}</span></div>
@@ -59,7 +96,7 @@ export function OfferBlock({ p, labels, big }: { p: CardData; labels: CardLabels
         <span className={o.stock < 20 ? "low" : ""}>{o.stock < 100 ? labels.stockLeft.replace("{n}", String(o.stock)) : labels.stockLeft.replace("{n}", ">100")}</span>
         <span>{o.caseQty} {labels.perCase}</span>
       </div>
-      <QtyBox id={p.id} max={o.stock} />
+      <BuyRow id={p.id} max={o.stock} inCartLabel={labels.inCart} />
     </div>
   );
 }
